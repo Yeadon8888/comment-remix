@@ -10,8 +10,8 @@
 
   function matches(pageLocation) {
     return pageLocation.hostname === "www.tiktok.com" ||
-      pageLocation.hostname === "localhost" ||
-      pageLocation.hostname === "127.0.0.1";
+      ((pageLocation.hostname === "localhost" || pageLocation.hostname === "127.0.0.1") &&
+        !pageLocation.pathname.endsWith("/douyin.html"));
   }
 
   function findCommentNode(textNode) {
@@ -59,6 +59,5 @@
     (actions || commentNode).append(button);
   }
 
-  globalThis.RemixPlatforms = globalThis.RemixPlatforms || [];
-  globalThis.RemixPlatforms.push({ name: "TikTok", matches, findComments, getVideoUrl, mountButton });
+  RemixPlatformHelpers.register({ id: "tiktok", name: "TikTok", matches, findComments, getVideoUrl, mountButton });
 })();

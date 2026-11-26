@@ -1,6 +1,10 @@
 * { box-sizing: border-box; }
 :root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #f7f7f5; background: #101010; }
-body { min-height: 100vh; margin: 0; background: radial-gradient(circle at 15% 10%, #253a3a 0, #101010 35%); }
+body { min-height: 100vh; margin: 0; padding-top: 54px; background: radial-gradient(circle at 15% 10%, #253a3a 0, #101010 35%); }
+.demo-nav { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; gap: 18px; height: 54px; padding: 0 24px; border-bottom: 1px solid #30302e; background: rgba(16,16,16,.92); backdrop-filter: blur(12px); font-size: 13px; }
+.demo-nav strong { margin-right: auto; }
+.demo-nav a { color: #999994; text-decoration: none; }
+.demo-nav a.active, .demo-nav a:hover { color: #fff; }
 
 .demo-shell {
   display: grid;
@@ -24,6 +28,9 @@ body { min-height: 100vh; margin: 0; background: radial-gradient(circle at 15% 1
 }
 
 .placeholder-art span { font: 900 clamp(38px, 6vw, 78px)/.82 system-ui; letter-spacing: -.07em; text-align: center; mix-blend-mode: difference; }
+.douyin-art { border-radius: 34% 34% 20px 20px; background: linear-gradient(150deg, #f5f1e8 0 42%, #161616 42% 58%, #f5222d 58%); }
+.douyin-demo { background: radial-gradient(circle at 15% 10%, #4c1518 0, #101010 38%); }
+.douyin-demo .label { color: #ff4d57; }
 .video-copy { position: absolute; left: 48px; bottom: 42px; max-width: 510px; pointer-events: none; }
 .label { color: #25f4ee; font-size: 12px; font-weight: 800; letter-spacing: .16em; }
 .video-copy h1 { margin: 10px 0; font-size: clamp(34px, 4vw, 62px); line-height: .96; letter-spacing: -.05em; }
@@ -41,6 +48,7 @@ body { min-height: 100vh; margin: 0; background: radial-gradient(circle at 15% 1
 .demo-comment-actions { display: flex; align-items: center; gap: 14px; color: #8d8d87; font-size: 12px; }
 #load-more { width: 100%; margin-top: 24px; padding: 12px; border: 1px solid #44443f; border-radius: 999px; background: transparent; color: #fff; font-weight: 750; cursor: pointer; }
 #load-more:hover { border-color: #25f4ee; } #load-more:disabled { opacity: .5; cursor: default; }
+.demo-note { margin: 24px 0 0; padding: 13px 15px; border: 1px solid #343431; border-radius: 10px; color: #aaa9a4; font-size: 13px; line-height: 1.5; }
 
 @media (max-width: 700px) {
   .demo-shell { grid-template-columns: 1fr; }

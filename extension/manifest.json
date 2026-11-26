@@ -1,18 +1,40 @@
 {
   "manifest_version": 3,
   "name": "Comment Remix",
-  "version": "0.1.0",
-  "description": "Turn a visible TikTok comment into a remix prompt.",
-  "permissions": ["storage"],
+  "version": "0.2.0",
+  "description": "Turn a visible social comment into a remix prompt.",
+  "permissions": ["storage", "contextMenus"],
+  "background": {
+    "service_worker": "background.js"
+  },
   "options_page": "options.html",
   "content_scripts": [
     {
       "matches": [
         "https://www.tiktok.com/*",
+        "https://www.douyin.com/*",
+        "https://www.youtube.com/*",
+        "https://www.instagram.com/*",
+        "https://www.facebook.com/*",
+        "https://www.xiaohongshu.com/*",
+        "https://www.bilibili.com/*",
         "http://localhost/*",
         "http://127.0.0.1/*"
       ],
-      "js": ["lib/prompt.js", "platforms/tiktok.js", "content.js"],
+      "js": [
+        "lib/prompt.js",
+        "lib/remix.js",
+        "lib/settings.js",
+        "platforms/shared.js",
+        "platforms/douyin.js",
+        "platforms/tiktok.js",
+        "platforms/youtube.js",
+        "platforms/instagram.js",
+        "platforms/facebook.js",
+        "platforms/xiaohongshu.js",
+        "platforms/bilibili.js",
+        "content.js"
+      ],
       "css": ["content.css"],
       "run_at": "document_idle"
     }

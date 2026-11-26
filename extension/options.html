@@ -19,6 +19,12 @@
         <textarea id="prompt-template" name="promptTemplate" rows="8" required></textarea>
         <p class="help">Available placeholders: <code>{videoUrl}</code> and <code>{comment}</code>.</p>
 
+        <fieldset>
+          <legend>Enabled platforms</legend>
+          <p class="help">Experimental adapters may stop working when a platform changes its page.</p>
+          <div id="platforms" class="platforms"></div>
+        </fieldset>
+
         <div class="actions">
           <button type="submit">Save settings</button>
           <button id="restore" type="button" class="secondary">Restore defaults</button>
@@ -27,6 +33,7 @@
       </form>
     </main>
     <script src="lib/prompt.js"></script>
+    <script src="lib/settings.js"></script>
     <script src="options.js"></script>
   </body>
 </html>

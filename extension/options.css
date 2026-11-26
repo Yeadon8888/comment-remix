@@ -36,6 +36,12 @@ input, textarea {
 textarea { resize: vertical; line-height: 1.5; }
 input:focus, textarea:focus { outline: 2px solid #25f4ee; border-color: #111; }
 .help { margin: 6px 0 0; color: #686863; font-size: 13px; }
+fieldset { margin: 26px 0 0; padding: 0; border: 0; }
+legend { padding: 0; font-weight: 700; }
+.platforms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.platform-option { display: flex; align-items: center; gap: 10px; margin: 0; padding: 11px 12px; border: 1px solid #deded8; border-radius: 10px; font-weight: 650; }
+.platform-option input { width: 16px; height: 16px; margin: 0; }
+.platform-option small { margin-left: auto; color: #777770; font-size: 11px; font-weight: 600; }
 .actions { display: flex; align-items: center; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
 
 button {
@@ -58,4 +64,10 @@ button.secondary { background: transparent; color: #111; }
   button { border-color: #f4f4f2; background: #f4f4f2; color: #111; }
   button.secondary { color: #f4f4f2; }
   .help { color: #aaa9a2; }
+  .platform-option { border-color: #44443f; }
+}
+
+@media (max-width: 560px) {
+  main { padding: 24px; }
+  .platforms { grid-template-columns: 1fr; }
 }
