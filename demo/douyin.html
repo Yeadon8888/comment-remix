@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Comment Remix 抖音离线演示</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="douyin-demo">
+    <nav class="demo-nav"><strong>Comment Remix</strong><a href="/">TikTok demo</a><a class="active" href="/douyin.html">Douyin demo</a></nav>
+    <main class="demo-shell">
+      <section class="video-card" data-e2e="feed-active-video" aria-label="原创占位视频">
+        <a class="video-link" data-video-url href="https://www.douyin.com/video/7351234567890123456">
+          <div class="placeholder-art douyin-art" role="img" aria-label="红色与白色的抽象占位图形">
+            <span>离线<br>演示</span>
+          </div>
+        </a>
+        <div class="video-copy">
+          <p class="label">DOUYIN ADAPTER</p>
+          <h1>评论就是<br>创作方向。</h1>
+          <p>本页全部为原创占位内容，不包含任何真实平台素材。</p>
+        </div>
+      </section>
+
+      <aside class="comments-panel">
+        <header>
+          <div><span class="live-dot"></span> 评论</div>
+          <span>3</span>
+        </header>
+        <div>
+          <article class="demo-comment" data-e2e="comment-item">
+            <div class="avatar">林</div>
+            <div class="comment-body">
+              <strong>林同学（示例）</strong>
+              <p data-e2e="comment-text">把这个改成适合新手的三步教程。</p>
+              <div class="demo-comment-actions" data-e2e="comment-action"><span>回复</span><span>18 赞</span></div>
+            </div>
+          </article>
+          <article class="demo-comment" data-e2e="comment-item">
+            <div class="avatar coral">周</div>
+            <div class="comment-body">
+              <strong>周末灵感（示例）</strong>
+              <p data-e2e="comment-text">保留开头节奏，换成周末做饭的故事。</p>
+              <div class="demo-comment-actions" data-e2e="comment-action"><span>回复</span><span>9 赞</span></div>
+            </div>
+          </article>
+          <article class="demo-comment" data-e2e="comment-item">
+            <div class="avatar yellow">安</div>
+            <div class="comment-body">
+              <strong>安静观众（示例）</strong>
+              <p data-e2e="comment-text">能不能做一个不露脸也能拍的版本？</p>
+              <div class="demo-comment-actions" data-e2e="comment-action"><span>回复</span><span>6 赞</span></div>
+            </div>
+          </article>
+        </div>
+        <p class="demo-note">选择任意中文评论，Remix 会原样保留中文。</p>
+      </aside>
+    </main>
+  </body>
+</html>
