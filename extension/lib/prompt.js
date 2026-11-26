@@ -1,0 +1,50 @@
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  root.RemixPrompt = api;
+})(typeof globalThis === "object" ? globalThis : this, function () {
+  "use strict";
+
+  const DEFAULT_TARGET_URL = "https://kopi.video/studio";
+  const DEFAULT_TEMPLATE = `Remix this video: {videoUrl}
+Viewer request from the comments: "{comment}"
+Keep the original structure (hook, pacing, beats) and change only what the request asks for.`;
+  const MAX_PROMPT_LENGTH = 1000;
+
+  function replacePlaceholders(template, videoUrl, comment) {
+    return String(template)
+      .replaceAll("{videoUrl}", String(videoUrl))
+      .replaceAll("{comment}", String(comment));
+  }
+
+  function buildPrompt(videoUrl, comment, template = DEFAULT_TEMPLATE, maxLength = MAX_PROMPT_LENGTH) {
+    const cleanComment = String(comment).replace(/\s+/g, " ").trim();
+    const fullPrompt = replacePlaceholders(template, videoUrl, cleanComment);
+    if (fullPrompt.length <= maxLength) return fullPrompt;
+
+    const withoutComment = replacePlaceholders(template, videoUrl, "");
+    const commentSlots = String(template).split("{comment}").length - 1;
+    if (commentSlots < 1 || withoutComment.length >= maxLength) {
+      return fullPrompt.slice(0, maxLength);
+    }
+
+    const available = Math.floor((maxLength - withoutComment.length) / commentSlots);
+    const shortened = available <= 1 ? "…" : `${cleanComment.slice(0, available - 1)}…`;
+    return replacePlaceholders(template, videoUrl, shortened).slice(0, maxLength);
+  }
+
+  function buildTargetUrl(targetUrl, prompt) {
+    const url = new URL(targetUrl);
+    url.searchParams.set("prompt", prompt);
+    return url.toString();
+  }
+
+  return {
+    DEFAULT_TARGET_URL,
+    DEFAULT_TEMPLATE,
+    MAX_PROMPT_LENGTH,
+    replacePlaceholders,
+    buildPrompt,
+    buildTargetUrl
+  };
+});

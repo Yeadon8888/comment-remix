@@ -1,0 +1,21 @@
+.comment-remix-button {
+  appearance: none;
+  margin-inline-start: 10px;
+  padding: 3px 9px;
+  border: 1px solid rgba(127, 127, 127, 0.38);
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.12);
+  color: inherit;
+  font: 600 12px/1.5 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.comment-remix-button:hover {
+  background: rgba(254, 44, 85, 0.14);
+  border-color: #fe2c55;
+}
+
+.comment-remix-button:focus-visible {
+  outline: 2px solid #25f4ee;
+  outline-offset: 2px;
+}

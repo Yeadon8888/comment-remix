@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Comment Remix",
+  "version": "0.1.0",
+  "description": "Turn a visible TikTok comment into a remix prompt.",
+  "permissions": ["storage"],
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.tiktok.com/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": ["lib/prompt.js", "platforms/tiktok.js", "content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

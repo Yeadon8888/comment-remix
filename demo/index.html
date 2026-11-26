@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Comment Remix demo</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="demo-shell">
+      <section class="video-card" aria-label="Placeholder video">
+        <a class="video-link" data-video-url href="https://www.tiktok.com/@demo_creator/video/7412345678901234567">
+          <div class="placeholder-art" role="img" aria-label="Abstract teal and pink placeholder artwork">
+            <span>DEMO<br>VIDEO</span>
+          </div>
+        </a>
+        <div class="video-copy">
+          <p class="label">OFFLINE DEMO</p>
+          <h1>One comment.<br>One new creative direction.</h1>
+          <p>Load this page with the extension enabled. No TikTok content is used.</p>
+        </div>
+      </section>
+
+      <aside class="comments-panel">
+        <header>
+          <div><span class="live-dot"></span> Comments</div>
+          <span id="comment-count">3</span>
+        </header>
+        <div id="comments">
+          <article class="demo-comment" data-e2e="comment-item">
+            <div class="avatar">A</div>
+            <div class="comment-body">
+              <strong>Alex Demo</strong>
+              <p data-e2e="comment-level-1">Turn this into a quiet morning routine.</p>
+              <div class="demo-comment-actions" data-e2e="comment-action"><span>Reply</span><span>12 likes</span></div>
+            </div>
+          </article>
+          <article class="demo-comment" data-e2e="comment-item">
+            <div class="avatar coral">M</div>
+            <div class="comment-body">
+              <strong>Morgan Sample</strong>
+              <p data-e2e="comment-level-1">Keep the hook, but make it about learning guitar.</p>
+              <div class="demo-comment-actions" data-e2e="comment-action"><span>Reply</span><span>8 likes</span></div>
+            </div>
+          </article>
+          <article class="demo-comment" data-e2e="comment-item">
+            <div class="avatar yellow">J</div>
+            <div class="comment-body">
+              <strong>Jordan Placeholder</strong>
+              <p data-e2e="comment-level-1">Can you do a version for a tiny apartment?</p>
+              <div class="demo-comment-actions" data-e2e="comment-action"><span>Reply</span><span>5 likes</span></div>
+            </div>
+          </article>
+        </div>
+        <button id="load-more" type="button">Load more</button>
+      </aside>
+    </main>
+    <script src="demo.js"></script>
+  </body>
+</html>

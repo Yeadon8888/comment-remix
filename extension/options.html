@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Comment Remix settings</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">COMMENT REMIX</p>
+      <h1>Settings</h1>
+      <form id="settings-form">
+        <label for="target-url">Target URL</label>
+        <input id="target-url" name="targetUrl" type="url" required>
+        <p class="help">The page opened when you click Remix.</p>
+
+        <label for="prompt-template">Prompt template</label>
+        <textarea id="prompt-template" name="promptTemplate" rows="8" required></textarea>
+        <p class="help">Available placeholders: <code>{videoUrl}</code> and <code>{comment}</code>.</p>
+
+        <div class="actions">
+          <button type="submit">Save settings</button>
+          <button id="restore" type="button" class="secondary">Restore defaults</button>
+          <output id="status" aria-live="polite"></output>
+        </div>
+      </form>
+    </main>
+    <script src="lib/prompt.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>
