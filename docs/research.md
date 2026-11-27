@@ -92,3 +92,13 @@ Every experimental adapter returns an empty list or falls back to the current UR
 Playwright opened TikTok's public developer-documentation sample URL (`@scout2015/video/6718335390845095173`) in Chromium with the unpacked extension. The page caused the browser context to close before the comment DOM could be inspected, so selector hits and button injection could not be confirmed on the live site. No login, CAPTCHA, or other access control was bypassed, and the request was not repeatedly retried. The offline demo remains the deterministic acceptance path.
 
 A read-only Playwright probe also opened a public Douyin URL (`/video/7604747187783732518`) once. The browser reached the requested URL but the page title and DOM were empty after eight seconds (`comment-item: 0`, `feed-active-video: 0`), so live selectors could not be confirmed. No login, CAPTCHA, risk-control prompt, or access restriction was bypassed. The Chinese offline demo verifies the adapter, canonical Douyin URL, and UTF-8 prompt encoding deterministically.
+
+## 2026-11-27 真实页面验证（已登录 TikTok 的浏览器，注入插件代码实测）
+
+- **TikTok 视频详情页**：8 条一级评论全部出现 Remix 按钮，挂在「回复」那一行；点击生成的跳转地址正确（视频链接 + 评论正文）。
+  - 修复：兜底选择器 `TUXText` 会先命中用户名，改为按优先级逐个选择器查找，`data-e2e="comment-level-1"` 优先。
+  - 修复：底部评论输入框也带 comment 相关的 `data-e2e`，现在跳过输入框。
+- **抖音精选弹层（modal_id）**：10 条评论全部识别，视频链接规范为 `/video/<id>`。
+  - 修复：抖音评论项有 `data-e2e="comment-item"`，但正文没有稳定属性，类名是哈希；改为取 `.comment-item-info-wrap` 的下一个兄弟节点做正文，按钮挂在「回复」所在的操作行。
+  - 注意：未登录时抖音只显示少量评论并弹登录框，现场演示要先登录抖音。
+- **Kopi**：`?prompt=` 里的 `+` 能正确还原成空格，换行保留。
