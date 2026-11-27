@@ -22,10 +22,15 @@
 
   function findComments(root) {
     const comments = new Map();
-    root.querySelectorAll(COMMENT_TEXT_SELECTORS.join(",")).forEach((textNode) => {
-      const node = findCommentNode(textNode);
-      const text = textNode.textContent.replace(/\s+/g, " ").trim();
-      if (node && text && !comments.has(node)) comments.set(node, { node, text });
+    // 按优先级逐个选择器查找：先用 data-e2e 评论正文，兜底的 TUXText 会先命中用户名，只能排在后面。
+    COMMENT_TEXT_SELECTORS.forEach((selector) => {
+      root.querySelectorAll(selector).forEach((textNode) => {
+        // 跳过底部的评论输入框，它也带 comment 相关的 data-e2e。
+        if (textNode.closest('[data-e2e="comment-input"], [contenteditable="true"], form')) return;
+        const node = findCommentNode(textNode);
+        const text = textNode.textContent.replace(/\s+/g, " ").trim();
+        if (node && text && !comments.has(node)) comments.set(node, { node, text });
+      });
     });
     return [...comments.values()];
   }

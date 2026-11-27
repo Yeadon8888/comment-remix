@@ -17,6 +17,13 @@
     );
     if (comments.length) return comments;
 
+    // 2026-11 实测：抖音评论项有 data-e2e="comment-item"，但正文没有稳定属性，
+    // 正文是昵称区 .comment-item-info-wrap 的下一个兄弟节点。
+    const byInfoWrap = [...root.querySelectorAll('[data-e2e="comment-item"]')]
+      .map((node) => ({ node, text: text(node.querySelector(".comment-item-info-wrap")?.nextElementSibling) }))
+      .filter(({ text: value }) => value);
+    if (byInfoWrap.length) return byInfoWrap;
+
     return [...root.querySelectorAll('[data-e2e="comment-level-1"]')]
       .map((textNode) => ({
         node: textNode.closest('[data-e2e="comment-item"], [class*="CommentItem"]') || textNode.parentElement,
@@ -47,7 +54,19 @@
     return id ? `https://www.douyin.com/video/${id}` : location.href;
   }
 
+  // 找到「回复」所在的操作行（点赞 / 分享 / 回复），按钮挂在这一行末尾。
+  function replyRow(commentNode) {
+    const reply = [...commentNode.querySelectorAll("span, div")]
+      .find((node) => node.children.length === 0 && node.textContent.trim() === "回复");
+    return reply?.parentElement?.parentElement?.parentElement || null;
+  }
+
   function mountButton(commentNode, button) {
+    const row = replyRow(commentNode);
+    if (row) {
+      row.append(button);
+      return;
+    }
     appendNearActions(commentNode, button, [
       '[data-e2e="comment-action"]',
       '[class*="CommentAction"]',
