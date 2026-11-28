@@ -18,7 +18,7 @@ There is no build step and no runtime dependency.
 
 | Mode | What it does |
 | --- | --- |
-| **Remix** | Replaces the video's main subject as requested while preserving motion, camera, background, and timing. If a TikTok or Douyin comment contains a suitable image, it is attached as the replacement character reference. |
+| **Remix** | Replaces the video's main subject as requested while preserving motion, camera, background, and timing. If a TikTok, Douyin, Instagram or Facebook comment contains a suitable image, it is attached as the replacement character reference. |
 | **Remake** | Uses the video's hook, pacing, and beats as a structure for new content requested by the comment. This smaller secondary button can be disabled in settings. |
 
 ## Platform support
