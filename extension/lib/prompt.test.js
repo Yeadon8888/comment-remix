@@ -33,6 +33,16 @@ test("builds both default prompts", () => {
   assert.match(remake, /Keep the hook, pacing and beats/);
 });
 
+test("describes photo-only comments in both default prompts", () => {
+  const remix = buildPrompt("video", "   \n\t");
+  assert.match(remix, /Viewer comment: \(photo only\)/);
+  assert.doesNotMatch(remix, /Viewer comment: ""/);
+
+  const remake = buildPrompt("video", "", DEFAULT_REMAKE_TEMPLATE);
+  assert.match(remake, /Viewer comment: \(photo only\)/);
+  assert.doesNotMatch(remake, /Viewer comment: ""/);
+});
+
 test("normalizes whitespace and truncates long comments with an ellipsis", () => {
   const prompt = buildPrompt("https://example.com/video/1", `  ${"word ".repeat(400)}  `);
   assert.equal(prompt.length, 1000);

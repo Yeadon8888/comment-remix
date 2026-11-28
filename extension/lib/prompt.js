@@ -23,19 +23,23 @@ Keep the hook, pacing and beats; make new content for what the comment asks.`;
   }
 
   function buildPrompt(videoUrl, comment, template = DEFAULT_TEMPLATE, maxLength = MAX_PROMPT_LENGTH) {
-    const cleanComment = String(comment).replace(/\s+/g, " ").trim();
-    const fullPrompt = replacePlaceholders(template, videoUrl, cleanComment);
+    const normalizedComment = String(comment).replace(/\s+/g, " ").trim();
+    const cleanComment = normalizedComment || "(photo only)";
+    const cleanTemplate = normalizedComment
+      ? String(template)
+      : String(template).replaceAll('"{comment}"', "{comment}");
+    const fullPrompt = replacePlaceholders(cleanTemplate, videoUrl, cleanComment);
     if (fullPrompt.length <= maxLength) return fullPrompt;
 
-    const withoutComment = replacePlaceholders(template, videoUrl, "");
-    const commentSlots = String(template).split("{comment}").length - 1;
+    const withoutComment = replacePlaceholders(cleanTemplate, videoUrl, "");
+    const commentSlots = cleanTemplate.split("{comment}").length - 1;
     if (commentSlots < 1 || withoutComment.length >= maxLength) {
       return fullPrompt.slice(0, maxLength);
     }
 
     const available = Math.floor((maxLength - withoutComment.length) / commentSlots);
     const shortened = available <= 1 ? "…" : `${cleanComment.slice(0, available - 1)}…`;
-    return replacePlaceholders(template, videoUrl, shortened).slice(0, maxLength);
+    return replacePlaceholders(cleanTemplate, videoUrl, shortened).slice(0, maxLength);
   }
 
   function buildTargetUrl(targetUrl, prompt) {
