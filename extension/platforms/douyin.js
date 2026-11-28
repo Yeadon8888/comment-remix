@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const { text, commentsFromItems, appendNearActions, commentImage, register } = RemixPlatformHelpers;
+  const { text, appendNearActions, commentImage, register } = RemixPlatformHelpers;
 
   function matches(pageLocation) {
     return pageLocation.hostname === "www.douyin.com" ||
@@ -10,19 +10,20 @@
   }
 
   function findComments(root) {
-    const comments = commentsFromItems(
-      root,
-      ['[data-e2e="comment-item"]', '[class*="CommentItem"]', '[class*="comment-item"]'],
-      ['[data-e2e="comment-text"]', '[class*="CommentText"]', '[class*="comment-content"]', '.comment-content']
-    );
+    const comments = [...root.querySelectorAll(
+      '[data-e2e="comment-item"], [class*="CommentItem"], [class*="comment-item"]'
+    )].map((node) => {
+      const textNode = [
+        '[data-e2e="comment-text"]',
+        '[class*="CommentText"]',
+        '[class*="comment-content"]',
+        '.comment-content'
+      ].map((selector) => node.querySelector(selector)).find(Boolean);
+      // 2026-11 实测：抖音评论正文也可能没有稳定属性，而是昵称区的下一个兄弟节点。
+      const value = text(textNode) || text(node.querySelector(".comment-item-info-wrap")?.nextElementSibling);
+      return { node, text: value };
+    }).filter(({ node, text: value }) => value || getCommentImage(node));
     if (comments.length) return comments;
-
-    // 2026-11 实测：抖音评论项有 data-e2e="comment-item"，但正文没有稳定属性，
-    // 正文是昵称区 .comment-item-info-wrap 的下一个兄弟节点。
-    const byInfoWrap = [...root.querySelectorAll('[data-e2e="comment-item"]')]
-      .map((node) => ({ node, text: text(node.querySelector(".comment-item-info-wrap")?.nextElementSibling) }))
-      .filter(({ text: value }) => value);
-    if (byInfoWrap.length) return byInfoWrap;
 
     return [...root.querySelectorAll('[data-e2e="comment-level-1"]')]
       .map((textNode) => ({
