@@ -28,7 +28,7 @@ There is no build step and no runtime dependency.
 | TikTok | Stable | Offline demo: 2026-11-27; live page blocked before DOM inspection |
 | Douyin | Stable | Offline Chinese demo: 2026-11-27; live page returned an empty DOM |
 | YouTube videos / Shorts | Experimental | Selector research: 2026-11-27 |
-| Instagram posts / Reels | Experimental | Selector research: 2026-11-27 |
+| Instagram posts / Reels | Stable | Real page: 2026-11-28 (Reels comment panel, 15/15 detected) |
 | Facebook videos / Reels | Experimental | Selector research: 2026-11-27 |
 | Xiaohongshu notes | Experimental | Selector research: 2026-11-27 |
 | Bilibili videos | Experimental | Shadow DOM selector research: 2026-11-27 |
