@@ -29,7 +29,7 @@ There is no build step and no runtime dependency.
 | Douyin | Stable | Offline Chinese demo: 2026-11-27; live page returned an empty DOM |
 | YouTube videos / Shorts | Experimental | Selector research: 2026-11-27 |
 | Instagram posts / Reels | Stable | Real page: 2026-11-28 (Reels comment panel, 15/15 detected) |
-| Facebook videos / Reels | Experimental | Selector research: 2026-11-27 |
+| Facebook videos / Reels | Experimental | Real page: 2026-11-28 (Reels comment panel) |
 | Xiaohongshu notes | Experimental | Selector research: 2026-11-27 |
 | Bilibili videos | Experimental | Shadow DOM selector research: 2026-11-27 |
 
@@ -80,7 +80,7 @@ Open the local URL with the unpacked extension enabled. The root page is the Tik
 2. Register an adapter with a unique `id` and four methods: `matches(location)`, `findComments(root)`, `getVideoUrl(commentNode)`, and `mountButton(commentNode, button)`.
 3. Add the platform to `extension/lib/settings.js`, load its file before `content.js`, and add its exact URL pattern in `extension/manifest.json`.
 
-Keep selectors close to semantic or test attributes, add restrained fallbacks, and return `{ node, text }` entries from `findComments`. The Instagram adapter, for example, anchors each comment at `time[datetime]`, finds the smallest ancestor `div` with a Reply action, and reads the body from semantic `span[dir="auto"]` elements instead of generated classes. Its per-comment permalink identifies the correct Reel in multi-Reel feeds. The shared content script handles dynamic scanning, duplicate prevention, settings, prompts, and button clicks.
+Keep selectors close to semantic or test attributes, add restrained fallbacks, and return `{ node, text }` entries from `findComments`. The Instagram adapter, for example, anchors each comment at `time[datetime]`, finds the smallest ancestor `div` with a Reply action, and reads the body from semantic `span[dir="auto"]` elements instead of generated classes. Its per-comment permalink identifies the correct Reel in multi-Reel feeds. Facebook Reels treats each `role="article"` as one comment, reads its own `div[dir="auto"]` body (including emoji image alt text), and ignores nested replies and preview-card images while processing the parent. The shared content script handles dynamic scanning, duplicate prevention, settings, prompts, and button clicks.
 
 ## Privacy
 
