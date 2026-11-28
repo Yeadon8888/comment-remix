@@ -242,6 +242,30 @@ test("Instagram adapter parses the real Reels fixture", () => {
   assert.equal(adapter.getCommentImage(comments[1].node), "https://cdn.example/comment.jpg");
 });
 
+test("Instagram adapter parses the post modal fixture", () => {
+  const fixture = fs.readFileSync(path.join(__dirname, "fixtures/instagram-post-modal-2026-11-28.html"), "utf8");
+  const document = parseHtml(fixture);
+  const adapter = loadAdapter(document);
+  const comments = adapter.findComments(document);
+
+  assert.deepEqual(Array.from(comments, ({ text }) => text), [
+    "https://gofund.me/8bb89956b",
+    "This can’t be ai🤖"
+  ]);
+  assert.deepEqual(
+    Array.from(comments, ({ node }) => adapter.getVideoUrl(node)),
+    Array(2).fill("https://www.instagram.com/reel/DTTZnrcjaKJ/")
+  );
+
+  comments.forEach(({ node }) => {
+    const reply = node.querySelectorAll("button")
+      .find((candidate) => /^(reply|回复)$/i.test(candidate.textContent.trim()));
+    const button = document.createElement("button");
+    adapter.mountButton(node, button);
+    assert.equal(button.parentElement, reply.parentElement);
+  });
+});
+
 test("Instagram adapter finds nested replies once", () => {
   const fixture = fs.readFileSync(path.join(__dirname, "fixtures/instagram-reels-2026-11-28.html"), "utf8");
   const document = parseHtml(fixture);

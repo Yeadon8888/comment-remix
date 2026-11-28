@@ -3,7 +3,7 @@
 
   const { text, cleanUrl, commentImage, register } = RemixPlatformHelpers;
   const REPLY_TEXT = /^(reply|回复)$/i;
-  const NON_COMMENT_TEXT = /^(?:\d+\s*)?(?:likes?|次赞|赞)$|^(?:see translation|查看翻译)$/i;
+  const NON_COMMENT_TEXT = /^(?:\d+\s*)?(?:likes?|次赞|赞)$|^(?:see translation|查看翻译)$|(?:来自 Facebook 的[\d,，.]+条评论|[\d,，.]+ comments from Facebook)/i;
 
   function matches(pageLocation) {
     return pageLocation.hostname === "www.instagram.com";
@@ -17,7 +17,9 @@
   function commentNodeForTime(time) {
     let current = time.parentElement;
     while (current) {
-      if (current.tagName === "DIV" && replyButton(current)) return current;
+      const hasBodyCandidate = [...current.querySelectorAll('span[dir="auto"]')]
+        .some((candidate) => !candidate.closest('a, button, [role="button"], h3'));
+      if (current.tagName === "DIV" && replyButton(current) && hasBodyCandidate) return current;
       current = current.parentElement;
     }
     return null;
@@ -35,13 +37,15 @@
     });
 
     return entries.flatMap(({ node, time }) => {
-      const body = [...node.querySelectorAll('span[dir="auto"]')].find((candidate) => {
-        if (candidate.closest('a, button, [role="button"]')) return false;
-        if (!(time.compareDocumentPosition(candidate) & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
+      const candidates = [...node.querySelectorAll('span[dir="auto"]')].filter((candidate) => {
+        if (candidate.closest('a, button, [role="button"], h3')) return false;
         if (entries.some(({ node: child }) => child !== node && node.contains(child) && child.contains(candidate))) return false;
         const value = text(candidate);
         return value && !NON_COMMENT_TEXT.test(value);
       });
+      const body = candidates.find((candidate) => (
+        time.compareDocumentPosition(candidate) & Node.DOCUMENT_POSITION_FOLLOWING
+      )) || candidates[0];
       return body ? [{ node, text: text(body) }] : [];
     });
   }
