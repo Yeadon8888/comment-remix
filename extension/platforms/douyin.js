@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const { text, commentsFromItems, appendNearActions, register } = RemixPlatformHelpers;
+  const { text, commentsFromItems, appendNearActions, commentImage, register } = RemixPlatformHelpers;
 
   function matches(pageLocation) {
     return pageLocation.hostname === "www.douyin.com" ||
@@ -58,7 +58,9 @@
   function replyRow(commentNode) {
     const reply = [...commentNode.querySelectorAll("span, div")]
       .find((node) => node.children.length === 0 && node.textContent.trim() === "回复");
-    return reply?.parentElement?.parentElement?.parentElement || null;
+    return reply?.closest('[data-e2e="comment-action"]') ||
+      reply?.parentElement?.parentElement?.parentElement ||
+      null;
   }
 
   function mountButton(commentNode, button) {
@@ -75,5 +77,15 @@
     ]);
   }
 
-  register({ id: "douyin", name: "Douyin", matches, findComments, getVideoUrl, mountButton });
+  function getCommentImage(commentNode) {
+    return commentImage(commentNode, [
+      '[data-e2e="comment-image"] img',
+      '[data-e2e="comment-picture"] img',
+      '[class*="comment-image"] img',
+      '[class*="CommentImage"] img',
+      '[class*="comment-picture"] img'
+    ]);
+  }
+
+  register({ id: "douyin", name: "Douyin", matches, findComments, getVideoUrl, getCommentImage, mountButton });
 })();

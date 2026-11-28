@@ -64,5 +64,15 @@
     (actions || commentNode).append(button);
   }
 
-  RemixPlatformHelpers.register({ id: "tiktok", name: "TikTok", matches, findComments, getVideoUrl, mountButton });
+  function getCommentImage(commentNode) {
+    return RemixPlatformHelpers.commentImage(commentNode, [
+      '[data-e2e="comment-image"] img',
+      '[data-e2e="comment-photo"] img',
+      '[class*="CommentImage"] img',
+      '[class*="comment-image"] img',
+      '[class*="CommentPhoto"] img'
+    ]);
+  }
+
+  RemixPlatformHelpers.register({ id: "tiktok", name: "TikTok", matches, findComments, getVideoUrl, getCommentImage, mountButton });
 })();

@@ -1,6 +1,6 @@
 # Comment Remix
 
-Comment Remix 是一个短小、零依赖的 Chrome 扩展。它会在可见的社媒评论旁添加 **Remix** 按钮，并把页面链接和观众需求预填到创作工具中。
+Comment Remix 是一个短小、零依赖的 Chrome 扩展。它能把可见的社媒评论变成「替换视频主体」或「沿用爆款结构重新创作」两种任务。
 
 ![Comment Remix 桌面演示](docs/screenshots/demo-1440.png)
 
@@ -10,9 +10,16 @@ Comment Remix 是一个短小、零依赖的 Chrome 扩展。它会在可见的�
 2. 在 Chrome 打开 `chrome://extensions`。
 3. 开启「开发者模式」。
 4. 点击「加载已解压的扩展程序」，选择 `extension/` 目录。
-5. 打开支持平台的视频和评论区，点击评论旁的 **Remix**。
+5. 打开支持平台的视频和评论区，点击评论旁的 **Remix** 或 **Remake**。
 
 项目不需要构建，也没有运行时依赖。
+
+## Remix 与 Remake
+
+| 模式 | 作用 |
+| --- | --- |
+| **Remix** | 按评论要求替换视频主角，同时保持动作、机位、背景和时序不变。TikTok 或抖音评论有合适配图时，会把图片作为替换角色参考。 |
+| **Remake** | 保留原视频的钩子、节奏和关键节点，按评论要求制作新内容。这个较小的第二按钮可在设置页关闭。 |
 
 ## 平台支持
 
@@ -30,13 +37,22 @@ Comment Remix 是一个短小、零依赖的 Chrome 扩展。它会在可见的�
 
 ## 在任意网页使用
 
-在任意普通网页选中一段评论或需求，右键选择 **Remix with this comment**。扩展会把选中文字作为评论、当前页面地址作为视频链接。这个兜底能力不需要宽泛的 `<all_urls>` 主机权限。
+在任意普通网页选中一段评论或需求，右键选择 **Remix with this comment** 或 **Remake with this comment**。扩展会把选中文字作为评论、当前页面地址作为视频链接。这个兜底能力不需要宽泛的 `<all_urls>` 主机权限。
 
 ## 更换创作工具
 
 打开扩展的「详细信息」→「扩展程序选项」，修改 **Target URL**。默认地址是 `https://kopi.video/studio`。目标地址原有查询参数会保留，生成的提示词写入 `prompt` 参数。
 
-提示词模板也可以编辑，占位符为 `{videoUrl}` 和 `{comment}`；设置页还能单独启用或停用各平台。点击 **Restore defaults** 会恢复全部默认值并启用所有平台。
+两套提示词模板都可以编辑，占位符为 `{videoUrl}` 和 `{comment}`；设置页还能关闭 Remake，并单独启用或停用各平台。0.3 以前保存的自定义单模板会自动保留为 Remix 模板。点击 **Restore defaults** 会恢复全部默认值并启用所有平台。
+
+Kopi 专用参数只会在默认 Kopi 目标地址下添加。若自定义目标也实现了相同协议，可勾选 **Target supports Kopi parameters**：
+
+```text
+Remix: ?prompt=<文本>&template=character-swap&image=<评论图片URL，可选>&source=extension
+Remake: ?prompt=<文本>&source=extension
+```
+
+其他自定义目标只会收到 `prompt`，不会混入不支持的参数。
 
 ## 离线演示
 
@@ -52,7 +68,7 @@ npx http-server demo
 python3 -m http.server 8000 --directory demo
 ```
 
-启用扩展后打开本地地址。根路径是 TikTok 风格演示，`/douyin.html` 是带中文评论的抖音风格演示。在 TikTok 视图点击 **Load more**，可验证动态新增的评论会出现一个 Remix 按钮，旧评论不会重复注入。
+启用扩展后打开本地地址。根路径是 TikTok 风格演示，`/douyin.html` 是带中文评论和原创小猫占位配图的抖音风格演示。在 TikTok 视图点击 **Load more**，可验证动态新增的评论会出现两种操作，旧评论不会重复注入。
 
 ![Comment Remix 抖音演示](docs/screenshots/douyin-1440.png)
 
@@ -68,7 +84,7 @@ python3 -m http.server 8000 --directory demo
 
 ## 隐私
 
-扩展只在生成提示词时读取当前页面已经可见的评论文字，或你明确为右键兜底选中的文字。它不采集、存储或上传评论，没有后端、统计和 API 请求，也不包含密钥。点击 Remix 会打开你配置的目标网站；该网站适用其自身隐私政策。
+扩展只在生成提示词时读取当前页面已经可见的评论文字和符合条件的评论配图，或你明确为右键兜底选中的文字。它不采集、存储或上传评论，没有后端、统计和 API 请求，也不包含密钥。点击操作按钮会打开你配置的目标网站；该网站适用其自身隐私政策。
 
 ## 免责声明
 

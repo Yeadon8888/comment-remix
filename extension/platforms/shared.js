@@ -25,6 +25,38 @@
     (target || commentNode).append(button);
   }
 
+  function commentImage(commentNode, preferredSelectors = []) {
+    const selectors = [...preferredSelectors, "img"];
+    const candidates = [];
+    const seen = new Set();
+    selectors.forEach((selector) => {
+      commentNode.querySelectorAll(selector).forEach((image) => {
+        if (!seen.has(image)) {
+          seen.add(image);
+          candidates.push(image);
+        }
+      });
+    });
+
+    const image = candidates.find((candidate) => {
+      const identity = [
+        candidate.alt,
+        candidate.className,
+        candidate.getAttribute("data-e2e"),
+        candidate.parentElement?.className,
+        candidate.parentElement?.getAttribute?.("data-e2e")
+      ].join(" ").toLowerCase();
+      if (/(avatar|emoji|emoticon|sticker|profile|user-head|头像|表情)/.test(identity)) return false;
+      if (candidate.closest('[data-e2e*="avatar"], [class*="Avatar"], [class*="avatar"], [class*="Emoji"], [class*="emoji"], [class*="Sticker"], [class*="sticker"]')) return false;
+
+      const rect = candidate.getBoundingClientRect();
+      const width = candidate.naturalWidth || Number(candidate.getAttribute("width")) || rect.width;
+      const height = candidate.naturalHeight || Number(candidate.getAttribute("height")) || rect.height;
+      return width >= 120 && height >= 120 && Boolean(candidate.currentSrc || candidate.src);
+    });
+    return image?.currentSrc || image?.src || null;
+  }
+
   function cleanUrl(rawUrl, fallback = location.href) {
     try {
       const url = new URL(rawUrl, fallback);
@@ -41,5 +73,5 @@
     globalThis.RemixPlatforms.push(adapter);
   }
 
-  globalThis.RemixPlatformHelpers = { text, commentsFromItems, appendNearActions, cleanUrl, register };
+  globalThis.RemixPlatformHelpers = { text, commentsFromItems, appendNearActions, commentImage, cleanUrl, register };
 })();

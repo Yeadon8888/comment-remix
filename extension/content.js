@@ -1,55 +1,76 @@
 (function () {
   "use strict";
 
-  const { DEFAULT_TARGET_URL, DEFAULT_TEMPLATE } = RemixPrompt;
-  const { DEFAULT_ENABLED_PLATFORMS } = RemixSettings;
+  const { resolveSettings } = RemixSettings;
   const platform = RemixPlatforms.find((candidate) => candidate.matches(location));
   if (!platform) return;
 
-  let settings = {
-    targetUrl: DEFAULT_TARGET_URL,
-    promptTemplate: DEFAULT_TEMPLATE,
-    enabledPlatforms: DEFAULT_ENABLED_PLATFORMS
-  };
+  let settings = resolveSettings();
   let scanQueued = false;
   let enabled = false;
 
-  chrome.storage.sync.get(settings, (saved) => {
-    settings = saved;
+  chrome.storage.sync.get(null, (saved) => {
+    settings = resolveSettings(saved);
     enabled = saved.enabledPlatforms?.[platform.id] !== false;
+    if (!saved.remixPromptTemplate && saved.promptTemplate) {
+      chrome.storage.sync.set({ remixPromptTemplate: saved.promptTemplate });
+    }
     if (enabled) queueScan();
   });
 
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "sync") return;
-    if (changes.targetUrl) settings.targetUrl = changes.targetUrl.newValue || DEFAULT_TARGET_URL;
-    if (changes.promptTemplate) settings.promptTemplate = changes.promptTemplate.newValue || DEFAULT_TEMPLATE;
+    const updated = Object.fromEntries(Object.entries(changes).map(([key, value]) => [key, value.newValue]));
+    settings = resolveSettings({ ...settings, ...updated });
     if (changes.enabledPlatforms) {
-      settings.enabledPlatforms = changes.enabledPlatforms.newValue || DEFAULT_ENABLED_PLATFORMS;
       enabled = settings.enabledPlatforms[platform.id] !== false;
       if (enabled) queueScan();
       else clearButtons();
     }
+    if (changes.enableRemake) {
+      clearButtons();
+      if (enabled) queueScan();
+    }
   });
 
-  function makeButton(commentNode, commentText) {
+  function makeButton(commentNode, commentText, mode, imageUrl) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "comment-remix-button";
-    button.textContent = "Remix";
-    button.title = "Remix this video based on this comment";
+    button.className = `comment-remix-button comment-remix-button--${mode}`;
+    button.dataset.remixMode = mode;
+    button.textContent = mode === "remix" && imageUrl ? "Remix ◉" : mode === "remix" ? "Remix" : "Remake";
+    button.title = mode === "remix"
+      ? `Swap the video's subject based on this comment${imageUrl ? " using its attached image" : ""}`
+      : "Remake this video using the comment and original structure";
     // Shadow DOM 内不会继承扩展样式表，保留最小内联样式作为兜底。
-    button.style.cssText = "margin-inline-start:10px;padding:3px 9px;border:1px solid rgba(127,127,127,.38);border-radius:999px;background:rgba(127,127,127,.12);color:inherit;font:600 12px/1.5 system-ui,sans-serif;cursor:pointer";
+    button.style.cssText = mode === "remix"
+      ? "margin:0;padding:3px 9px;border:1px solid rgba(127,127,127,.38);border-radius:999px;background:rgba(127,127,127,.12);color:inherit;font:600 12px/1.5 system-ui,sans-serif;cursor:pointer"
+      : "margin:0;padding:2px 7px;border:1px solid transparent;border-radius:999px;background:transparent;color:inherit;font:550 11px/1.5 system-ui,sans-serif;cursor:pointer;opacity:.78";
     button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
 
       const videoUrl = platform.getVideoUrl(commentNode);
-      const destination = RemixCore.buildRemixDestination(settings, videoUrl, commentText);
+      const currentImageUrl = mode === "remix"
+        ? platform.getCommentImage?.(commentNode) || imageUrl
+        : null;
+      const destination = mode === "remix"
+        ? RemixCore.buildRemixDestination(settings, videoUrl, commentText, currentImageUrl)
+        : RemixCore.buildRemakeDestination(settings, videoUrl, commentText);
       window.open(destination, "_blank", "noopener,noreferrer");
     });
     return button;
+  }
+
+  function makeActions(commentNode, commentText) {
+    const imageUrl = platform.getCommentImage?.(commentNode) || null;
+    const actions = document.createElement("span");
+    actions.className = "comment-remix-actions";
+    actions.style.cssText = "display:inline-flex;align-items:center;gap:5px;margin-inline-start:10px;white-space:nowrap";
+    actions.append(makeButton(commentNode, commentText, "remix", imageUrl));
+    if (settings.enableRemake) actions.append(makeButton(commentNode, commentText, "remake", null));
+    return actions;
   }
 
   function scan() {
@@ -61,7 +82,7 @@
           ? platform.hasButton(node)
           : node.querySelector(".comment-remix-button");
         if (node.dataset.commentRemixMounted === "true" && hasButton) return;
-        platform.mountButton(node, makeButton(node, text));
+        platform.mountButton(node, makeActions(node, text));
         node.dataset.commentRemixMounted = "true";
       });
     } catch {
@@ -82,7 +103,7 @@
         return;
       }
       platform.findComments(document).forEach(({ node }) => {
-        node.querySelectorAll(".comment-remix-button").forEach((button) => button.remove());
+        node.querySelectorAll(".comment-remix-actions").forEach((actions) => actions.remove());
         delete node.dataset.commentRemixMounted;
       });
     } catch {

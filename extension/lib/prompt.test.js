@@ -2,12 +2,18 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const {
-  DEFAULT_TEMPLATE,
+  DEFAULT_REMIX_TEMPLATE,
+  DEFAULT_REMAKE_TEMPLATE,
   buildPrompt,
   buildTargetUrl,
   replacePlaceholders
 } = require("./prompt.js");
-const { buildRemixDestination, getContextMenuInput } = require("./remix.js");
+const {
+  buildRemixDestination,
+  buildRemakeDestination,
+  getContextMenuInput
+} = require("./remix.js");
+const { resolveSettings } = require("./settings.js");
 
 test("replaces every template placeholder", () => {
   assert.equal(
@@ -16,17 +22,21 @@ test("replaces every template placeholder", () => {
   );
 });
 
-test("builds the default prompt", () => {
+test("builds both default prompts", () => {
   const prompt = buildPrompt("https://example.com/video/1", "Make it faster");
-  assert.match(prompt, /^Remix this video: https:\/\/example\.com\/video\/1/);
-  assert.match(prompt, /Viewer request from the comments: "Make it faster"/);
-  assert.equal(prompt, replacePlaceholders(DEFAULT_TEMPLATE, "https://example.com/video/1", "Make it faster"));
+  assert.match(prompt, /^Swap the subject in this video: https:\/\/example\.com\/video\/1/);
+  assert.match(prompt, /Viewer comment: "Make it faster"/);
+  assert.equal(prompt, replacePlaceholders(DEFAULT_REMIX_TEMPLATE, "https://example.com/video/1", "Make it faster"));
+
+  const remake = buildPrompt("video", "request", DEFAULT_REMAKE_TEMPLATE);
+  assert.match(remake, /^Remake this video's structure: video/);
+  assert.match(remake, /Keep the hook, pacing and beats/);
 });
 
 test("normalizes whitespace and truncates long comments with an ellipsis", () => {
   const prompt = buildPrompt("https://example.com/video/1", `  ${"word ".repeat(400)}  `);
   assert.equal(prompt.length, 1000);
-  assert.match(prompt, /…"\nKeep the original structure/);
+  assert.match(prompt, /…"\nReplace the main subject/);
   assert.doesNotMatch(prompt, /  /);
 });
 
@@ -43,7 +53,50 @@ test("supports an editable custom template", () => {
 
 test("keeps Chinese comments unchanged", () => {
   const prompt = buildPrompt("https://www.douyin.com/video/123", "保留开头节奏，换成周末做饭的故事。");
-  assert.match(prompt, /Viewer request from the comments: "保留开头节奏，换成周末做饭的故事。"/);
+  assert.match(prompt, /Viewer comment: "保留开头节奏，换成周末做饭的故事。"/);
+});
+
+test("adds Kopi swap parameters and optional image only to Remix", () => {
+  const remix = new URL(buildRemixDestination({}, "video", "cat", "https://example.com/cat.jpg"));
+  assert.equal(remix.searchParams.get("template"), "character-swap");
+  assert.equal(remix.searchParams.get("source"), "extension");
+  assert.equal(remix.searchParams.get("image"), "https://example.com/cat.jpg");
+
+  const noImage = new URL(buildRemixDestination({}, "video", "cat"));
+  assert.equal(noImage.searchParams.has("image"), false);
+
+  const remake = new URL(buildRemakeDestination({}, "video", "cat"));
+  assert.equal(remake.searchParams.get("source"), "extension");
+  assert.equal(remake.searchParams.has("template"), false);
+  assert.equal(remake.searchParams.has("image"), false);
+});
+
+test("does not pollute a custom target unless Kopi parameters are enabled", () => {
+  const plain = new URL(buildRemixDestination(
+    { targetUrl: "https://example.com/create?lang=en" },
+    "video",
+    "cat",
+    "https://example.com/cat.jpg"
+  ));
+  assert.equal(plain.searchParams.get("lang"), "en");
+  assert.equal(plain.searchParams.has("template"), false);
+  assert.equal(plain.searchParams.has("source"), false);
+  assert.equal(plain.searchParams.has("image"), false);
+
+  const compatible = new URL(buildRemixDestination(
+    { targetUrl: "https://example.com/create", supportsKopiParams: true },
+    "video",
+    "cat"
+  ));
+  assert.equal(compatible.searchParams.get("template"), "character-swap");
+  assert.equal(compatible.searchParams.get("source"), "extension");
+});
+
+test("migrates the old single prompt template to Remix", () => {
+  const migrated = resolveSettings({ promptTemplate: "Legacy {comment} at {videoUrl}" });
+  assert.equal(migrated.remixPromptTemplate, "Legacy {comment} at {videoUrl}");
+  assert.equal(migrated.remakePromptTemplate, DEFAULT_REMAKE_TEMPLATE);
+  assert.equal(migrated.enableRemake, true);
 });
 
 test("builds the same destination for the context menu fallback", () => {

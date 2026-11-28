@@ -1,30 +1,42 @@
-importScripts("lib/prompt.js", "lib/remix.js");
+importScripts("lib/prompt.js", "lib/settings.js", "lib/remix.js");
 
-const MENU_ID = "comment-remix-selection";
+const REMIX_MENU_ID = "comment-remix-selection";
+const REMAKE_MENU_ID = "comment-remake-selection";
 
 function createContextMenu() {
-  chrome.contextMenus.removeAll(() => {
+  chrome.storage.sync.get(null, (saved) => chrome.contextMenus.removeAll(() => {
+    const settings = RemixSettings.resolveSettings(saved);
     chrome.contextMenus.create({
-      id: MENU_ID,
+      id: REMIX_MENU_ID,
       title: "Remix with this comment",
       contexts: ["selection"]
     });
-  });
+    if (settings.enableRemake) {
+      chrome.contextMenus.create({
+        id: REMAKE_MENU_ID,
+        title: "Remake with this comment",
+        contexts: ["selection"]
+      });
+    }
+  }));
 }
 
 chrome.runtime.onInstalled.addListener(createContextMenu);
 chrome.runtime.onStartup.addListener(createContextMenu);
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName === "sync" && changes.enableRemake) createContextMenu();
+});
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
-  if (info.menuItemId !== MENU_ID) return;
+  if (![REMIX_MENU_ID, REMAKE_MENU_ID].includes(info.menuItemId)) return;
   const input = RemixCore.getContextMenuInput(info, tab);
   if (!input) return;
 
-  chrome.storage.sync.get({
-    targetUrl: RemixPrompt.DEFAULT_TARGET_URL,
-    promptTemplate: RemixPrompt.DEFAULT_TEMPLATE
-  }, (settings) => {
-    const url = RemixCore.buildRemixDestination(settings, input.videoUrl, input.comment);
+  chrome.storage.sync.get(null, (saved) => {
+    const settings = RemixSettings.resolveSettings(saved);
+    const url = info.menuItemId === REMAKE_MENU_ID
+      ? RemixCore.buildRemakeDestination(settings, input.videoUrl, input.comment)
+      : RemixCore.buildRemixDestination(settings, input.videoUrl, input.comment);
     chrome.tabs.create({ url });
   });
 });

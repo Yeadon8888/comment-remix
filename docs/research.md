@@ -77,6 +77,10 @@ The class-fragment fallbacks are intentionally last because generated class name
 - Text: `[data-e2e="comment-text"]`, then narrow comment-text/content fragments.
 - Active feed or modal video: `[data-e2e="feed-active-video"]`; IDs are read from `/video/<id>`, `modal_id`, `aweme_id`, or a nearby video link and normalized to `https://www.douyin.com/video/<id>`.
 
+### Comment images
+
+TikTok and Douyin first look for image elements under semantic or class-fragment comment-image / comment-photo containers, then inspect other images inside the same comment as a restrained fallback. Candidates are rejected when their own or ancestor metadata identifies an avatar, profile image, emoji, emoticon, or sticker, and both intrinsic/rendered dimensions must be at least 120 px. A missing match returns `null`; image parameters are never added to Remake links.
+
 ### Experimental platforms
 
 - YouTube: `ytd-comment-renderer` / `ytm-comment-renderer`, `#content-text`, and `#toolbar` / `#action-buttons`.

@@ -15,9 +15,23 @@
         <input id="target-url" name="targetUrl" type="url" required>
         <p class="help">The page opened when you click Remix.</p>
 
-        <label for="prompt-template">Prompt template</label>
-        <textarea id="prompt-template" name="promptTemplate" rows="8" required></textarea>
+        <label class="check-option">
+          <input id="supports-kopi-params" type="checkbox">
+          <span><strong>Target supports Kopi parameters</strong><small>Add template, source, and comment image parameters to a custom target.</small></span>
+        </label>
+
+        <label for="remix-prompt-template">Remix prompt template</label>
+        <textarea id="remix-prompt-template" name="remixPromptTemplate" rows="8" required></textarea>
         <p class="help">Available placeholders: <code>{videoUrl}</code> and <code>{comment}</code>.</p>
+
+        <label class="check-option">
+          <input id="enable-remake" type="checkbox">
+          <span><strong>Show Remake</strong><small>Add the smaller structure-reference button and context-menu item.</small></span>
+        </label>
+
+        <label for="remake-prompt-template">Remake prompt template</label>
+        <textarea id="remake-prompt-template" name="remakePromptTemplate" rows="6" required></textarea>
+        <p class="help">Remake keeps the successful structure while creating new content.</p>
 
         <fieldset>
           <legend>Enabled platforms</legend>
