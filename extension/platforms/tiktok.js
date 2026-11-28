@@ -66,6 +66,7 @@
 
   function getCommentImage(commentNode) {
     return RemixPlatformHelpers.commentImage(commentNode, [
+      'img[data-e2e="comment-thumbnail"]',
       '[data-e2e="comment-image"] img',
       '[data-e2e="comment-photo"] img',
       '[class*="CommentImage"] img',
