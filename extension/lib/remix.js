@@ -8,15 +8,56 @@
 })(typeof globalThis === "object" ? globalThis : this, function (promptApi) {
   "use strict";
 
-  const { DEFAULT_TARGET_URL, DEFAULT_TEMPLATE, buildPrompt, buildTargetUrl } = promptApi;
+  const {
+    DEFAULT_TARGET_URL,
+    DEFAULT_REMIX_TEMPLATE,
+    DEFAULT_REMAKE_TEMPLATE,
+    buildPrompt,
+    buildTargetUrl
+  } = promptApi;
 
-  function buildRemixDestination(settings, videoUrl, comment) {
-    const prompt = buildPrompt(videoUrl, comment, settings.promptTemplate || DEFAULT_TEMPLATE);
+  function isDefaultKopiTarget(targetUrl) {
     try {
-      return buildTargetUrl(settings.targetUrl || DEFAULT_TARGET_URL, prompt);
+      const target = new URL(targetUrl || DEFAULT_TARGET_URL);
+      const defaultTarget = new URL(DEFAULT_TARGET_URL);
+      return target.origin === defaultTarget.origin &&
+        target.pathname.replace(/\/+$/, "") === defaultTarget.pathname.replace(/\/+$/, "");
     } catch {
-      return buildTargetUrl(DEFAULT_TARGET_URL, prompt);
+      return false;
     }
+  }
+
+  function buildDestination(settings = {}, videoUrl, comment, mode = "remix", imageUrl = null) {
+    const isRemake = mode === "remake";
+    const template = isRemake
+      ? settings.remakePromptTemplate || DEFAULT_REMAKE_TEMPLATE
+      : settings.remixPromptTemplate || settings.promptTemplate || DEFAULT_REMIX_TEMPLATE;
+    const prompt = buildPrompt(videoUrl, comment, template);
+    let targetUrl = settings.targetUrl || DEFAULT_TARGET_URL;
+    let url;
+    try {
+      url = new URL(buildTargetUrl(targetUrl, prompt));
+    } catch {
+      targetUrl = DEFAULT_TARGET_URL;
+      url = new URL(buildTargetUrl(targetUrl, prompt));
+    }
+
+    if (isDefaultKopiTarget(targetUrl) || settings.supportsKopiParams === true) {
+      url.searchParams.set("source", "extension");
+      if (!isRemake) {
+        url.searchParams.set("template", "character-swap");
+        if (imageUrl) url.searchParams.set("image", imageUrl);
+      }
+    }
+    return url.toString();
+  }
+
+  function buildRemixDestination(settings, videoUrl, comment, imageUrl = null) {
+    return buildDestination(settings, videoUrl, comment, "remix", imageUrl);
+  }
+
+  function buildRemakeDestination(settings, videoUrl, comment) {
+    return buildDestination(settings, videoUrl, comment, "remake");
   }
 
   function getContextMenuInput(info, tab) {
@@ -25,5 +66,11 @@
     return comment && /^https?:\/\//.test(videoUrl) ? { comment, videoUrl } : null;
   }
 
-  return { buildRemixDestination, getContextMenuInput };
+  return {
+    isDefaultKopiTarget,
+    buildDestination,
+    buildRemixDestination,
+    buildRemakeDestination,
+    getContextMenuInput
+  };
 });

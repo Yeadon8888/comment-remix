@@ -1,6 +1,14 @@
+.comment-remix-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-inline-start: 10px;
+  white-space: nowrap;
+}
+
 .comment-remix-button {
   appearance: none;
-  margin-inline-start: 10px;
+  margin: 0;
   padding: 3px 9px;
   border: 1px solid rgba(127, 127, 127, 0.38);
   border-radius: 999px;
@@ -8,6 +16,15 @@
   color: inherit;
   font: 600 12px/1.5 system-ui, sans-serif;
   cursor: pointer;
+}
+
+.comment-remix-button--remake {
+  padding: 2px 7px;
+  border-color: transparent;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 550;
+  opacity: .78;
 }
 
 .comment-remix-button:hover {

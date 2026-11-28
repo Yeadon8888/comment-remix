@@ -1,11 +1,14 @@
 (function () {
   "use strict";
 
-  const { DEFAULT_TARGET_URL, DEFAULT_TEMPLATE } = RemixPrompt;
-  const { PLATFORMS, DEFAULT_ENABLED_PLATFORMS } = RemixSettings;
+  const { DEFAULT_TARGET_URL } = RemixPrompt;
+  const { PLATFORMS, DEFAULT_ENABLED_PLATFORMS, DEFAULT_SETTINGS, resolveSettings } = RemixSettings;
   const form = document.querySelector("#settings-form");
   const targetUrl = document.querySelector("#target-url");
-  const promptTemplate = document.querySelector("#prompt-template");
+  const remixPromptTemplate = document.querySelector("#remix-prompt-template");
+  const remakePromptTemplate = document.querySelector("#remake-prompt-template");
+  const enableRemake = document.querySelector("#enable-remake");
+  const supportsKopiParams = document.querySelector("#supports-kopi-params");
   const status = document.querySelector("#status");
   const platforms = document.querySelector("#platforms");
 
@@ -34,18 +37,18 @@
     window.setTimeout(() => { status.textContent = ""; }, 1800);
   }
 
-  chrome.storage.sync.get(
-    {
-      targetUrl: DEFAULT_TARGET_URL,
-      promptTemplate: DEFAULT_TEMPLATE,
-      enabledPlatforms: DEFAULT_ENABLED_PLATFORMS
-    },
-    (saved) => {
-      targetUrl.value = saved.targetUrl;
-      promptTemplate.value = saved.promptTemplate;
-      setPlatformValues({ ...DEFAULT_ENABLED_PLATFORMS, ...saved.enabledPlatforms });
+  chrome.storage.sync.get(null, (saved) => {
+    const settings = resolveSettings(saved);
+    targetUrl.value = settings.targetUrl;
+    remixPromptTemplate.value = settings.remixPromptTemplate;
+    remakePromptTemplate.value = settings.remakePromptTemplate;
+    enableRemake.checked = settings.enableRemake;
+    supportsKopiParams.checked = settings.supportsKopiParams;
+    setPlatformValues(settings.enabledPlatforms);
+    if (!saved.remixPromptTemplate && saved.promptTemplate) {
+      chrome.storage.sync.set({ remixPromptTemplate: saved.promptTemplate });
     }
-  );
+  });
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -58,18 +61,23 @@
     targetUrl.setCustomValidity("");
     chrome.storage.sync.set({
       targetUrl: parsed.toString(),
-      promptTemplate: promptTemplate.value,
+      remixPromptTemplate: remixPromptTemplate.value,
+      remakePromptTemplate: remakePromptTemplate.value,
+      enableRemake: enableRemake.checked,
+      supportsKopiParams: supportsKopiParams.checked,
       enabledPlatforms: getPlatformValues()
     }, () => showStatus("Saved"));
   });
 
   document.querySelector("#restore").addEventListener("click", () => {
     targetUrl.value = DEFAULT_TARGET_URL;
-    promptTemplate.value = DEFAULT_TEMPLATE;
+    remixPromptTemplate.value = DEFAULT_SETTINGS.remixPromptTemplate;
+    remakePromptTemplate.value = DEFAULT_SETTINGS.remakePromptTemplate;
+    enableRemake.checked = DEFAULT_SETTINGS.enableRemake;
+    supportsKopiParams.checked = DEFAULT_SETTINGS.supportsKopiParams;
     setPlatformValues(DEFAULT_ENABLED_PLATFORMS);
     chrome.storage.sync.set({
-      targetUrl: DEFAULT_TARGET_URL,
-      promptTemplate: DEFAULT_TEMPLATE,
+      ...DEFAULT_SETTINGS,
       enabledPlatforms: DEFAULT_ENABLED_PLATFORMS
     }, () => showStatus("Defaults restored"));
   });

@@ -53,7 +53,7 @@
 
   function clearButtons(root) {
     findComments(root).forEach(({ node }) => {
-      buttonRoot(node)?.querySelectorAll(".comment-remix-button").forEach((button) => button.remove());
+      buttonRoot(node)?.querySelectorAll(".comment-remix-actions").forEach((actions) => actions.remove());
       delete node.dataset.commentRemixMounted;
     });
   }

@@ -1,6 +1,6 @@
 # Comment Remix
 
-Comment Remix is a tiny, dependency-free Chrome extension that adds a **Remix** button beside visible social comments and opens your creative tool with the page URL and viewer request already filled in.
+Comment Remix is a tiny, dependency-free Chrome extension that turns visible social comments into either a subject swap or a new take on a successful video structure.
 
 ![Comment Remix desktop demo](docs/screenshots/demo-1440.png)
 
@@ -10,9 +10,16 @@ Comment Remix is a tiny, dependency-free Chrome extension that adds a **Remix** 
 2. Open `chrome://extensions` in Chrome.
 3. Enable **Developer mode**.
 4. Click **Load unpacked** and choose the `extension/` directory.
-5. Open a supported video, show its comments, and click **Remix** beside a comment.
+5. Open a supported video, show its comments, and click **Remix** or **Remake** beside a comment.
 
 There is no build step and no runtime dependency.
+
+## Remix and Remake
+
+| Mode | What it does |
+| --- | --- |
+| **Remix** | Replaces the video's main subject as requested while preserving motion, camera, background, and timing. If a TikTok or Douyin comment contains a suitable image, it is attached as the replacement character reference. |
+| **Remake** | Uses the video's hook, pacing, and beats as a structure for new content requested by the comment. This smaller secondary button can be disabled in settings. |
 
 ## Platform support
 
@@ -30,13 +37,22 @@ All adapters are best-effort because these sites can change their DOM without no
 
 ## Use on any website
 
-Select a comment or request on any regular web page, right-click it, and choose **Remix with this comment**. The extension uses the selected text as the comment and the current page URL as the video URL. This fallback does not require broad `<all_urls>` host access.
+Select a comment or request on any regular web page, right-click it, and choose **Remix with this comment** or **Remake with this comment**. The extension uses the selected text as the comment and the current page URL as the video URL. This fallback does not require broad `<all_urls>` host access.
 
 ## Use a different creative tool
 
 Open the extension's **Details**, choose **Extension options**, and change **Target URL**. The default is `https://kopi.video/studio`. Existing query parameters are kept and the generated prompt is added as `prompt`.
 
-You can also edit the prompt template with `{videoUrl}` and `{comment}`, and enable or disable each platform adapter. **Restore defaults** resets every field and enables all platforms.
+You can edit both prompt templates with `{videoUrl}` and `{comment}`, disable the Remake action, and enable or disable each platform adapter. An existing custom template from versions before 0.3 is retained as the Remix template. **Restore defaults** resets every field and enables all platforms.
+
+Kopi-specific parameters are only added for the default Kopi target. If a custom compatible target implements the same protocol, enable **Target supports Kopi parameters**:
+
+```text
+Remix: ?prompt=<text>&template=character-swap&image=<comment-image-url, optional>&source=extension
+Remake: ?prompt=<text>&source=extension
+```
+
+Other custom targets receive only `prompt`, so their query strings are not polluted with unsupported parameters.
 
 ## Offline demo
 
@@ -52,7 +68,7 @@ or:
 python3 -m http.server 8000 --directory demo
 ```
 
-Open the local URL with the unpacked extension enabled. The root page is the TikTok-style demo; `/douyin.html` is the Douyin-style Chinese demo. Use **Load more** on the TikTok view to verify that dynamically added comments receive one Remix button and existing comments are not duplicated.
+Open the local URL with the unpacked extension enabled. The root page is the TikTok-style demo; `/douyin.html` is the Douyin-style Chinese demo with an original cat placeholder image attached to one comment. Use **Load more** on the TikTok view to verify that dynamically added comments receive both actions and existing comments are not duplicated.
 
 ![Comment Remix Douyin demo](docs/screenshots/douyin-1440.png)
 
@@ -68,7 +84,7 @@ Keep selectors close to semantic or test attributes, add restrained fallbacks, a
 
 ## Privacy
 
-The extension reads only comment text already visible on the current page, or text you explicitly select for the context-menu fallback. It does not collect, store, or upload comments, has no backend or analytics, makes no API requests, and contains no keys. Clicking Remix opens the configured target website in a new tab; that website has its own privacy policy.
+The extension reads only comment text and eligible attached comment images already visible on the current page, or text you explicitly select for the context-menu fallback. It does not collect, store, or upload comments, has no backend or analytics, makes no API requests, and contains no keys. Clicking an action opens the configured target website in a new tab; that website has its own privacy policy.
 
 ## Disclaimer
 

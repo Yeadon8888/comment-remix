@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Comment Remix",
-  "version": "0.2.0",
-  "description": "Turn a visible social comment into a remix prompt.",
+  "version": "0.3.0",
+  "description": "Swap a video's subject or remake its structure from a visible comment.",
   "permissions": ["storage", "contextMenus"],
   "background": {
     "service_worker": "background.js"
