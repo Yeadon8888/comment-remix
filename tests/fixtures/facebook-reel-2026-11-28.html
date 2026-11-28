@@ -1,0 +1,34 @@
+<!-- 2026-11-28 从真实 facebook.com/reel/<id> 评论侧栏抓取（已登录、中文界面），去掉混淆 class、压平了部分无属性的 div 嵌套。
+     要点：每条评论是 div[role=article]，aria-label="评论者：<名字><时间>"；
+     评论正文是 div[dir=auto]（外面包一层 span[dir=auto]），emoji 是 <img alt="❤️">，纯 emoji 评论正文只有 img；
+     “作者留下了心情”“作者”是 span[dir=auto] 标签，不是正文；
+     时间链接 a[href*="/reel/<id>/?comment_id="]；操作行 li[role=presentation] > div[role=button] “回复”。
+     第三条是作者置顶评论：正文后面有一个“订阅”链接卡片（a > h2 + scontent 图片），卡片图不是评论配图。 -->
+<div class="fb-comments">
+<div aria-label="评论者：Knul Bizn3周前" role="article">
+  <a href="https://www.facebook.com/knul.bizn?comment_id=X" role="link"><img alt="" src="https://scontent.test/avatar-knul.jpg" width="32" height="32"></a>
+  <a href="https://www.facebook.com/knul.bizn?comment_id=X" role="link"><span dir="auto">Knul Bizn</span></a>
+  <span> · </span><a aria-label="2026年11月2日周一21:11" href="https://www.facebook.com/reel/1899139757741055/?comment_id=111" role="link"><span dir="auto">3周</span></a>
+  <span> · </span><img src="data:image/svg+xml,heart"><span dir="auto">作者留下了心情</span>
+  <span dir="auto"><div dir="auto">Cung爱你，宝贝</div></span>
+  <div aria-label="隐藏或举报此项" role="button"></div>
+  <div><div aria-label="赞" role="button"></div><div aria-label="留下心情" role="button"></div><div aria-label="踩评论" role="button"></div>
+    <li role="presentation"><div role="button">回复</div></li><li role="presentation"><div role="button">查看原文（越南语）</div></li>
+    <div aria-label="3个心情，查看留下心情的用户" role="button"><img role="presentation" src="data:image/svg+xml,like"></div></div>
+</div>
+<div aria-label="评论者：Da Lin Niê Niê3周前" role="article">
+  <a href="https://www.facebook.com/dalin?comment_id=X" role="link"><span dir="auto">Da Lin Niê Niê</span></a>
+  <span> · </span><a aria-label="2026年11月3日周二10:00" href="https://www.facebook.com/reel/1899139757741055/?comment_id=222" role="link"><span dir="auto">3周</span></a>
+  <span> · </span><img src="data:image/svg+xml,heart"><span dir="auto">作者留下了心情</span>
+  <span dir="auto"><div dir="auto"><span><img alt="❤️" src="https://static.xx.fbcdn.net/images/emoji.php/v9/heart.png" width="16" height="16"></span><span><img alt="❤️" src="https://static.xx.fbcdn.net/images/emoji.php/v9/heart.png" width="16" height="16"></span></div></span>
+  <div><li role="presentation"><div role="button">回复</div></li></div>
+</div>
+<div aria-label="评论者：H'Sara Mlô3周前" role="article">
+  <a href="https://www.facebook.com/muonmang.mlo?comment_id=X" role="link"><span dir="auto">H'Sara Mlô</span></a>
+  <span> · </span><a aria-label="2026年11月2日周一07:23" href="https://www.facebook.com/reel/1899139757741055/?comment_id=333" role="link"><span dir="auto">3周</span></a>
+  <div aria-label="查看身份徽章相关信息" role="button"><img alt="" src="https://static.xx.fbcdn.net/rsrc.php/badge.png"><span>作者</span></div>
+  <span dir="auto"><div dir="auto">感谢大家一直以来对我的支持 <span><img alt="❤️" src="https://static.xx.fbcdn.net/images/emoji.php/v9/heart.png"></span> 如果您喜欢，请订阅以支持我，非常感谢！<a href="https://www.facebook.com/muonmang.mlo/subscribenow" role="link">https://www.facebook.com/muonmang.mlo/subscribenow...</a></div></span>
+  <a href="https://www.facebook.com/muonmang.mlo/subscribenow" role="link"><img alt="" src="https://scontent.test/subscribe-card.jpg" width="240" height="240"><h2 dir="auto">订阅 H'Sara Mlô</h2></a>
+  <div><li role="presentation"><div role="button">回复</div></li></div>
+</div>
+</div>
