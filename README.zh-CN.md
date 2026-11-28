@@ -29,7 +29,7 @@ Comment Remix 是一个短小、零依赖的 Chrome 扩展。它能把可见的�
 | 抖音 | 稳定 | 中文离线演示：2026-11-27；真实页面返回空 DOM |
 | YouTube 视频 / Shorts | 实验性 | 选择器调研：2026-11-27 |
 | Instagram 帖子 / Reels | 稳定 | 真实页面：2026-11-28（Reels 评论面板，15/15 条识别） |
-| Facebook 视频 / Reels | 实验性 | 选择器调研：2026-11-27 |
+| Facebook 视频 / Reels | 实验性 | 真实页面：2026-11-28（Reels 评论面板） |
 | 小红书笔记 | 实验性 | 选择器调研：2026-11-27 |
 | B 站视频 | 实验性 | Shadow DOM 选择器调研：2026-11-27 |
 
@@ -80,7 +80,7 @@ python3 -m http.server 8000 --directory demo
 2. 注册带唯一 `id` 的适配器，实现 `matches(location)`、`findComments(root)`、`getVideoUrl(commentNode)`、`mountButton(commentNode, button)` 四个方法。
 3. 在 `extension/lib/settings.js` 加入平台，在 `content.js` 前加载适配文件，并在 `extension/manifest.json` 加入精确 URL 匹配规则。
 
-选择器优先使用语义属性或测试属性，并只添加必要的兜底。`findComments` 返回 `{ node, text }`。例如 Instagram 适配器以 `time[datetime]` 为锚点，向上寻找同时包含 Reply 操作的最小 `div`，再从语义化的 `span[dir="auto"]` 读取正文，不依赖混淆 class；每条评论自身的永久链接用于在多 Reel 信息流里定位正确视频。共享注入脚本负责动态扫描、防重复、设置读取、提示词和点击行为。
+选择器优先使用语义属性或测试属性，并只添加必要的兜底。`findComments` 返回 `{ node, text }`。例如 Instagram 适配器以 `time[datetime]` 为锚点，向上寻找同时包含 Reply 操作的最小 `div`，再从语义化的 `span[dir="auto"]` 读取正文，不依赖混淆 class；每条评论自身的永久链接用于在多 Reel 信息流里定位正确视频。Facebook Reels 将每个 `role="article"` 视为一条评论，只读取其自身的 `div[dir="auto"]` 正文（包括 emoji 图片的 alt 文本），处理父评论时会忽略嵌套回复和预览卡片图片。共享注入脚本负责动态扫描、防重复、设置读取、提示词和点击行为。
 
 ## 隐私
 
