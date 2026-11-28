@@ -116,8 +116,17 @@ test("Douyin adapter keeps photo-only comments and skips empty comments", () => 
   const adapter = loadAdapter(document);
   const comments = adapter.findComments(document);
 
-  assert.deepEqual(Array.from(comments, ({ text }) => text), ["有字无图", "有字有图", ""]);
+  assert.deepEqual(Array.from(comments, ({ text }) => text), ["有字无图", "有字有图", "", ""]);
   assert.equal(adapter.getCommentImage(comments[0].node), null);
   assert.match(adapter.getCommentImage(comments[1].node), /comment-with-text\.jpeg/);
   assert.match(adapter.getCommentImage(comments[2].node), /photo-only\.jpeg/);
+
+  const lazyImage = comments[3].node.querySelector("img");
+  assert.equal(lazyImage.naturalWidth, 0);
+  assert.equal(lazyImage.getBoundingClientRect().width, 90);
+  assert.equal(lazyImage.getBoundingClientRect().height, 120);
+  assert.match(adapter.getCommentImage(comments[3].node), /tos-cn-i-p14lwwcsbr\/lazy-photo\.jpeg/);
+
+  const sticker = document.querySelector('[id="effect-sticker-only"]');
+  assert.equal(adapter.getCommentImage(sticker), null);
 });

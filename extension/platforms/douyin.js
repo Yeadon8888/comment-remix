@@ -79,6 +79,16 @@
   }
 
   function getCommentImage(commentNode) {
+    const lazyPhoto = [...commentNode.querySelectorAll("img")].find((image) => {
+      const source = String(image.currentSrc || image.getAttribute("src") || image.src || "");
+      if (!source.includes("tos-cn-i-p14lwwcsbr") || source.includes("ies.fe.effect")) return false;
+
+      const alt = String(image.alt || "").trim();
+      if (alt.endsWith("头像") || /^\[[^\]]+\]$/.test(alt)) return false;
+      return !String(image.parentElement?.className || "").toLowerCase().includes("semi-avatar");
+    });
+    if (lazyPhoto) return lazyPhoto.currentSrc || lazyPhoto.src || lazyPhoto.getAttribute("src");
+
     return commentImage(commentNode, [
       '[data-e2e="comment-image"] img',
       '[data-e2e="comment-picture"] img',
