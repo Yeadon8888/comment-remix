@@ -28,7 +28,7 @@ There is no build step and no runtime dependency.
 | TikTok | Stable | Real page: 2026-11-28 (comment photo selector checked) |
 | Douyin | Stable | Real page: 2026-11-28 (video page 13/14, incl. photo-only and lazy-loaded photos; effect-sticker-only comments skipped) |
 | YouTube videos / Shorts | Stable | Real page: 2026-11-28 (watch page comments; YouTube comments have no photos) |
-| Instagram posts / Reels | Stable | Real page: 2026-11-28 (Reels comment panel, 15/15 detected) |
+| Instagram posts / Reels | Stable | Real page: 2026-11-28 (Reels panel 15/15, post modal 15/15) |
 | Facebook videos / Reels | Stable | Real page: 2026-11-28 (Reels comment panel; emoji comments kept, sticker comments skipped) |
 | Xiaohongshu notes | Experimental | Selector research: 2026-11-27 |
 | Bilibili videos | Experimental | Shadow DOM selector research: 2026-11-27 |
