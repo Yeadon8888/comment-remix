@@ -30,7 +30,7 @@
 
 ## 验收
 
-- [ ] `npm test`（或仓库现有测试命令）全绿，新增 fixture 测试
+- [ ] `node --test extension/lib/` 全绿；新增一个零依赖 fixture 测试（可用 node 内置模块 + 轻量 DOM 解析，或放进现有 Playwright 测试加载 fixture 页面），在 PR 写明怎么跑
 - [ ] 不需要访问真实 Instagram（需要登录，沙箱做不了）；Claude 合并前会在真实页面验收
 
 ## 交付
