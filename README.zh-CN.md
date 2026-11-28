@@ -80,7 +80,7 @@ python3 -m http.server 8000 --directory demo
 2. 注册带唯一 `id` 的适配器，实现 `matches(location)`、`findComments(root)`、`getVideoUrl(commentNode)`、`mountButton(commentNode, button)` 四个方法。
 3. 在 `extension/lib/settings.js` 加入平台，在 `content.js` 前加载适配文件，并在 `extension/manifest.json` 加入精确 URL 匹配规则。
 
-选择器优先使用语义属性或测试属性，并只添加必要的兜底。`findComments` 返回 `{ node, text }`。共享注入脚本负责动态扫描、防重复、设置读取、提示词和点击行为。
+选择器优先使用语义属性或测试属性，并只添加必要的兜底。`findComments` 返回 `{ node, text }`。例如 Instagram 适配器以 `time[datetime]` 为锚点，向上寻找同时包含 Reply 操作的最小 `div`，再从语义化的 `span[dir="auto"]` 读取正文，不依赖混淆 class；每条评论自身的永久链接用于在多 Reel 信息流里定位正确视频。共享注入脚本负责动态扫描、防重复、设置读取、提示词和点击行为。
 
 ## 隐私
 

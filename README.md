@@ -80,7 +80,7 @@ Open the local URL with the unpacked extension enabled. The root page is the Tik
 2. Register an adapter with a unique `id` and four methods: `matches(location)`, `findComments(root)`, `getVideoUrl(commentNode)`, and `mountButton(commentNode, button)`.
 3. Add the platform to `extension/lib/settings.js`, load its file before `content.js`, and add its exact URL pattern in `extension/manifest.json`.
 
-Keep selectors close to semantic or test attributes, add restrained fallbacks, and return `{ node, text }` entries from `findComments`. The shared content script handles dynamic scanning, duplicate prevention, settings, prompts, and button clicks.
+Keep selectors close to semantic or test attributes, add restrained fallbacks, and return `{ node, text }` entries from `findComments`. The Instagram adapter, for example, anchors each comment at `time[datetime]`, finds the smallest ancestor `div` with a Reply action, and reads the body from semantic `span[dir="auto"]` elements instead of generated classes. Its per-comment permalink identifies the correct Reel in multi-Reel feeds. The shared content script handles dynamic scanning, duplicate prevention, settings, prompts, and button clicks.
 
 ## Privacy
 

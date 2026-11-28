@@ -39,8 +39,10 @@
     });
 
     const image = candidates.find((candidate) => {
+      const alt = String(candidate.alt || "").trim();
+      if (/(?:的头像|'s profile picture)$/i.test(alt)) return false;
       const identity = [
-        candidate.alt,
+        alt,
         candidate.className,
         candidate.getAttribute("data-e2e"),
         candidate.parentElement?.className,
