@@ -1,44 +1,75 @@
 (function () {
   "use strict";
 
-  const { text, cleanUrl, register } = RemixPlatformHelpers;
+  const { text, cleanUrl, commentImage, register } = RemixPlatformHelpers;
+  const REPLY_TEXT = /^(reply|回复)$/i;
+  const NON_COMMENT_TEXT = /^(?:\d+\s*)?(?:likes?|次赞|赞)$|^(?:see translation|查看翻译)$/i;
 
   function matches(pageLocation) {
     return pageLocation.hostname === "www.instagram.com";
   }
 
+  function replyButton(node) {
+    return [...node.querySelectorAll('button, [role="button"]')]
+      .find((candidate) => REPLY_TEXT.test(text(candidate)));
+  }
+
+  function commentNodeForTime(time) {
+    let current = time.parentElement;
+    while (current) {
+      if (current.tagName === "DIV" && replyButton(current)) return current;
+      current = current.parentElement;
+    }
+    return null;
+  }
+
   function findComments(root) {
-    const found = [];
+    const entries = [];
     const seen = new Set();
+
     root.querySelectorAll("time[datetime]").forEach((time) => {
-      const node = time.closest("li");
+      const node = commentNodeForTime(time);
       if (!node || seen.has(node)) return;
-      const hasReply = [...node.querySelectorAll('button, [role="button"]')]
-        .some((button) => /^(reply|回复|rispondi)$/i.test(text(button)));
-      if (!hasReply) return;
-      const candidates = [...node.querySelectorAll('span[dir="auto"], h3 + div span')]
-        .filter((candidate) => candidate.closest("li") === node && !candidate.closest("button, a"))
-        .map((candidate) => ({ element: candidate, value: text(candidate) }))
-        .filter(({ value }) => value.length > 1)
-        .sort((a, b) => b.value.length - a.value.length);
-      if (!candidates[0]) return;
       seen.add(node);
-      found.push({ node, text: candidates[0].value });
+      entries.push({ node, time });
     });
-    return found;
+
+    return entries.flatMap(({ node, time }) => {
+      const body = [...node.querySelectorAll('span[dir="auto"]')].find((candidate) => {
+        if (candidate.closest('a, button, [role="button"]')) return false;
+        if (!(time.compareDocumentPosition(candidate) & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
+        if (entries.some(({ node: child }) => child !== node && node.contains(child) && child.contains(candidate))) return false;
+        const value = text(candidate);
+        return value && !NON_COMMENT_TEXT.test(value);
+      });
+      return body ? [{ node, text: text(body) }] : [];
+    });
   }
 
   function getVideoUrl(commentNode) {
-    const link = commentNode.querySelector('a[href*="/reel/"], a[href*="/p/"]') ||
-      document.querySelector('article a[href*="/reel/"], article a[href*="/p/"]');
-    return cleanUrl(link?.href || location.href);
+    const permalink = [...commentNode.querySelectorAll('a[href^="/p/"], a[href*="instagram.com/p/"]')]
+      .map((link) => link.getAttribute("href") || link.href)
+      .find((href) => /\/p\/[^/]+\/c\/[^/]+/i.test(href));
+    const permalinkMatch = permalink?.match(/\/p\/([^/?#]+)\/c\/[^/?#]+/i);
+    if (permalinkMatch) return `https://www.instagram.com/reel/${permalinkMatch[1]}/`;
+
+    const locationMatch = location.pathname.match(/^\/(?:reels?|p)\/([^/]+)/i);
+    if (locationMatch) return `https://www.instagram.com/reel/${locationMatch[1]}/`;
+    return cleanUrl(location.href);
   }
 
   function mountButton(commentNode, button) {
-    const reply = [...commentNode.querySelectorAll('button, [role="button"]')]
-      .find((candidate) => /^(reply|回复|rispondi)$/i.test(text(candidate)));
+    const reply = replyButton(commentNode);
     (reply?.parentElement || commentNode).append(button);
   }
 
-  register({ id: "instagram", name: "Instagram", matches, findComments, getVideoUrl, mountButton });
+  function getCommentImage(commentNode) {
+    return commentImage(commentNode, [
+      '[role="button"] img[alt*="GIF" i]',
+      'img[alt*="photo" i]',
+      'img[alt*="image" i]'
+    ]);
+  }
+
+  register({ id: "instagram", name: "Instagram", matches, findComments, getVideoUrl, getCommentImage, mountButton });
 })();
