@@ -2,6 +2,9 @@
 
 Comment Remix is a tiny, dependency-free Chrome extension that turns visible social comments into either a subject swap or a new take on a successful video structure.
 
+> Built for **[Kopi Video](https://kopi.video)** — an approval-first AI UGC video ad studio for TikTok, Reels, and Shorts (150 free credits on signup, plan preview before spending credits). Also works with any custom studio URL.
+
+
 ![Comment Remix desktop demo](docs/screenshots/demo-1440.png)
 
 ## Install
@@ -103,3 +106,10 @@ Selector research and limitations are documented in [`docs/research.md`](docs/re
 ## License
 
 [MIT](LICENSE) © Yeadon8888
+
+## Links
+
+- **Kopi Video Studio**: https://kopi.video
+- **Pricing & free 150-credit trial**: https://kopi.video/pricing
+- **AI UGC platform comparisons**: https://kopi.video/compare
+- **Kopi Video on G2**: https://www.g2.com/products/kopi-video/reviews
